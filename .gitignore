@@ -11,3 +11,8 @@ gh-install/
 *.log
 .env
 .env.local
+
+# Next.js
+.next/
+out/
+node_modules/
