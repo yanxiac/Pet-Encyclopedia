@@ -1,0 +1,13 @@
+# GitHub CLI 安装目录（本地安装，无需提交）
+gh-install/
+
+# Cursor / IDE
+.cursor/
+
+# macOS
+.DS_Store
+
+# 常见临时/本地文件
+*.log
+.env
+.env.local
