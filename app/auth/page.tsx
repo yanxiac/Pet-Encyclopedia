@@ -21,18 +21,22 @@ export default function AuthPage() {
       const { data, error } = await supabase.auth.signUp({ email, password });
       if (error) {
         setMessage({ type: "err", text: error.message });
-      } else if (data.session) {
-        router.push("/dashboard");
-        router.refresh();
       } else {
+        // 若有自动登录的 session，先退出，再在本页切到登录表单
+        if (data.session) {
+          await supabase.auth.signOut();
+        }
         setMessage({ type: "ok", text: "注册成功，请登录。" });
+        setEmail("");
+        setPassword("");
+        setIsSignUp(false);
       }
     } else {
       const { error } = await supabase.auth.signInWithPassword({ email, password });
       if (error) {
         setMessage({ type: "err", text: error.message });
       } else {
-        router.push("/dashboard");
+        router.push("/");
         router.refresh();
       }
     }

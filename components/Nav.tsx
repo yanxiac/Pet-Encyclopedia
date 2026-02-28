@@ -1,24 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
-const navItems = [
-  { href: "/", label: "首页" },
-  { href: "/breed", label: "品种真相" },
-  { href: "/pitfall", label: "避坑指南" },
-  { href: "/guide", label: "养育指南" },
-  { href: "/emergency", label: "急救卡" },
-  { href: "/wizard", label: "选宠向导" },
-  { href: "/dashboard", label: "控制台" },
-  { href: "/auth", label: "登录" },
-];
-
 export function Nav() {
-  const pathname = usePathname();
   const router = useRouter();
   const [user, setUser] = useState<{ email?: string } | null>(null);
 
@@ -45,33 +32,25 @@ export function Nav() {
         <Link href="/" className="font-semibold text-zinc-900 dark:text-white">
           毛孩子助手
         </Link>
-        <div className="flex items-center gap-6">
-          {navItems
-            .filter((item) => (user ? item.href !== "/auth" : true))
-            .map((item) => (
-              <Link
-                key={`${item.href}-${item.label}`}
-                href={item.href}
-                className={`text-sm ${
-                  pathname === item.href
-                    ? "text-blue-600 dark:text-blue-400 font-medium"
-                    : "text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100"
-                }`}
-              >
-                {item.label}
-              </Link>
-            ))}
-          {user && (
+        <div className="flex items-center gap-4">
+          {user ? (
             <span className="text-sm text-zinc-500">
               {user.email}
               <button
                 type="button"
                 onClick={signOut}
-                className="ml-2 text-zinc-400 hover:text-zinc-600"
+                className="ml-2 text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-300"
               >
                 退出
               </button>
             </span>
+          ) : (
+            <Link
+              href="/auth"
+              className="text-sm text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100"
+            >
+              登录
+            </Link>
           )}
         </div>
       </div>

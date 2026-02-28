@@ -23,12 +23,6 @@ export default function HomePage() {
           >
             浏览品种真相
           </Link>
-          <Link
-            href="/auth"
-            className="inline-flex items-center justify-center rounded-lg border border-zinc-300 dark:border-zinc-600 px-6 py-3 text-sm font-medium text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition"
-          >
-            登录 / 注册
-          </Link>
         </div>
       </section>
       <section className="mt-16">

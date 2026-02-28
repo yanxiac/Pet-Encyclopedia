@@ -46,7 +46,10 @@
 - **survival_guides**（category, title, content_md）
 - **emergency_cards**（symptom, check_steps JSONB, action_advice）
 
-RLS 已开启：profiles/pets 仅本人读写，survival_guides/emergency_cards 仅公开读。  
+**品种真相（/breed）** 需单独执行 `supabase/migrations/20250228000000_create_breeds.sql`：  
+在 [Supabase Dashboard](https://supabase.com/dashboard) → SQL Editor 中粘贴并运行该文件，将创建 `breeds` 表并插入测试品种「雪纳瑞」(slug: `schnauzer`)。执行后访问 `/breed` 可见列表，访问 `/breed/schnauzer` 可见详情。
+
+RLS 已开启：profiles/pets 仅本人读写，survival_guides/emergency_cards/breeds 仅公开读。  
 新用户注册后通过触发器自动写入 `profiles`。
 
 ## 后续迭代（非 MVP）

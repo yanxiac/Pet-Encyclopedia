@@ -2,9 +2,6 @@
 
 import { useWizardStore, getMatchResult } from "@/store/wizard";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { createClient } from "@/lib/supabase/client";
-import { useState } from "react";
 
 const QUESTIONS: { key: string; label: string; options: { value: number; label: string }[] }[] = [
   { key: "space", label: "居住空间", options: [{ value: 1, label: "小户型/单间" }, { value: 2, label: "两居" }, { value: 3, label: "三居及以上/有院子" }] },
@@ -14,9 +11,6 @@ const QUESTIONS: { key: string; label: string; options: { value: number; label: 
 
 export default function WizardPage() {
   const { step, answers, setStep, setAnswer, reset } = useWizardStore();
-  const router = useRouter();
-  const [saving, setSaving] = useState(false);
-  const [saveError, setSaveError] = useState<string | null>(null);
   const totalSteps = QUESTIONS.length;
   const isLastStep = step === totalSteps - 1;
   const isResult = step >= totalSteps;
@@ -30,43 +24,6 @@ export default function WizardPage() {
     }
   };
 
-  const handleSaveReport = async () => {
-    if (!result) return;
-    setSaving(true);
-    setSaveError(null);
-    const supabase = createClient();
-    const { data: { session } } = await supabase.auth.getSession();
-    const user = session?.user;
-    if (!user) {
-      setSaveError("请先登录后再保存。");
-      setSaving(false);
-      return;
-    }
-    const { error: profileError } = await supabase
-      .from("profiles")
-      .upsert({ id: user.id, display_name: user.email ?? "" }, { onConflict: "id" });
-    if (profileError) {
-      setSaveError("保存用户信息失败：" + profileError.message);
-      setSaving(false);
-      return;
-    }
-    const { error: insertError } = await supabase.from("pets").insert({
-      owner_id: user.id,
-      name: result.name,
-      species: result.species,
-      arrival_date: new Date().toISOString().slice(0, 10),
-    });
-    if (insertError) {
-      setSaveError("保存失败：" + insertError.message);
-      setSaving(false);
-      return;
-    }
-    setSaving(false);
-    reset();
-    router.push("/dashboard");
-    router.refresh();
-  };
-
   if (isResult && result) {
     return (
       <div className="max-w-lg mx-auto px-4 py-12">
@@ -75,17 +32,13 @@ export default function WizardPage() {
           <p className="text-lg font-medium text-zinc-900 dark:text-white">推荐：{result.species}</p>
           <p className="text-zinc-600 dark:text-zinc-400">{result.tips}</p>
         </div>
-        {saveError && (
-          <p className="mt-4 text-sm text-red-600">{saveError}</p>
-        )}
         <div className="mt-8 flex gap-4">
-          <button
-            onClick={handleSaveReport}
-            disabled={saving}
-            className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50"
+          <Link
+            href="/breed"
+            className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 inline-block text-center"
           >
-            {saving ? "保存中…" : "保存到我的毛孩子"}
-          </button>
+            挑选喜欢的宠物
+          </Link>
           <button
             onClick={() => { reset(); setStep(0); }}
             className="rounded-lg border border-zinc-300 dark:border-zinc-600 px-4 py-2 text-sm font-medium text-zinc-700 dark:text-zinc-300"
